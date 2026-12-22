@@ -1,0 +1,16 @@
+{
+  // STG-02 — PRODUCTION candidate configuration. DO NOT DEPLOY under STG-02.
+  // Distinct Worker name and asset directory from staging so a staging deploy
+  // can never promote into production. No routes or custom domains are declared
+  // here on purpose: attaching hinschsystems.com / www is a separately
+  // authorized release operation (see CUTOVER-CHECKLIST.md), performed in the
+  // verified zone-holding Cloudflare account (STG-02 decision D-A).
+  "name": "hws-website-production",
+  "compatibility_date": "2025-12-01",
+  "assets": {
+    "directory": "./public-production",
+    "not_found_handling": "404-page"
+  },
+  "workers_dev": false,
+  "preview_urls": false
+}
