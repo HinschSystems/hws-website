@@ -46,3 +46,14 @@ Execution requires founder decisions D-A, D-C, D-F and a separate release author
 ## Fail / hold criteria
 
 Zone account ≠ Worker account at Gate 0 · mail-record diff at Gate 3 · certificate not issued within the provider's normal window · `/first-fix` bytes differ · any noindex signal on production · Vercel project modified or deleted before cutover. On any of these: **stop, hold, report** — production stays on Vercel.
+
+---
+
+## Addendum — Dec 26, 2026 (procedure lockdown; supersedes Gate 3 mechanics where they differ)
+
+Verified against Cloudflare's official documentation on Dec 26, 2026:
+
+- **D-A is CLOSED.** The zone and registration are in Alex's Cloudflare account `054428575932c6599211c0380986b106`, zone Active (STG-03). The production Worker will live in that same account.
+- **Attach mechanics (correction to Gate 3's assumption):** the Cloudflare **dashboard cannot** add a Worker Custom Domain over an existing CNAME/A record. **Wrangler can and does replace the existing record** during Custom Domain setup (Cloudflare's Vercel→Workers migration guide: "The custom domain replaces the existing Vercel DNS record for that hostname and issues a certificate."). The release therefore deploys via wrangler with the two `custom_domain` routes added to `wrangler.production.jsonc` at release time (config delta in the Dec 26 release package), replacing: www CNAME `e3dae794fbea10df.vercel-dns-016.com` and apex A `216.150.1.1` (values re-verified live Dec 26, 2026).
+- **Apex → www canonical redirect (new, explicit):** today Vercel serves the apex 308 → www. After attach, create a zone **Single Redirect** rule (Rules → Redirect Rules; Single Redirects execute before Workers): match `http*://hinschsystems.com/*` → target `https://www.hinschsystems.com/${2}`, status **308**, preserve query string (per Cloudflare's "Redirect from root to WWW" pattern, with 308 substituted to preserve current behaviour and the `http*` form so HTTP apex requests redirect in one hop). The apex stays attached to the Worker as a custom domain so its record is managed; the rule intercepts before the Worker runs. Rollback for this item alone: delete the rule.
+- **Rollback values re-verified Dec 26, 2026:** www CNAME → `e3dae794fbea10df.vercel-dns-016.com`; apex A → `216.150.1.1`. All other rollback conditions in the checklist stand unchanged.
