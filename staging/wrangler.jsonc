@@ -1,0 +1,12 @@
+{
+  // STG-01 staging only. No routes, no custom domains: workers.dev preview only.
+  // Production hinschsystems.com is NOT attached to this Worker.
+  "name": "hws-website-staging",
+  "compatibility_date": "2025-12-01",
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page"
+  },
+  "workers_dev": true,
+  "preview_urls": true
+}
